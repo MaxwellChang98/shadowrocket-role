@@ -66,6 +66,7 @@ dns:
     - "swdist.apple.com"
     - "+.push.apple.com"
     - "+.market.xiaomi.com"
+    - "*.tailscale.com"
   prefer-h3: false
   use-hosts: true
   use-system-hosts: false
