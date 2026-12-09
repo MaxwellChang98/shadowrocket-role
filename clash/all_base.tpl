@@ -65,6 +65,7 @@ dns:
     - "swscan.apple.com"
     - "swdist.apple.com"
     - "+.push.apple.com"
+    - "+.itunes.apple.com"
     - "+.market.xiaomi.com"
     - "*.tailscale.com"
   prefer-h3: false
