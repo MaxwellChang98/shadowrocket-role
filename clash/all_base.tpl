@@ -13,6 +13,45 @@ dns:
   ipv6: false
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
+  prefer-h3: false
+  use-hosts: true
+  use-system-hosts: false
+  respect-rules: true
+
+  # 仅用于解析下方以域名形式出现的 DoH（如 doh.pub）
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+
+  # 专门解析代理节点自身的域名（防止开启 respect-rules 后死循环）
+  proxy-server-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://doh.pub/dns-query
+
+  # 命中 DIRECT（直连）规则的域名，统一走系统 DNS
+  direct-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://doh.pub/dns-query
+
+  # 兜底局域网及 fake-ip-filter 中的国内域名，避免被发往海外 DNS
+  nameserver-policy:
+    "geosite:cn":
+      - https://223.5.5.5/dns-query
+      - https://doh.pub/dns-query
+    "geosite:private": system
+    "*.lan": system
+    "*.local": system
+    "*.localdomain": system
+    "*.home.arpa": system
+    "*.router.asus.com": system
+    "*.linksys.com": system
+    "*.linksyssmartwifi.com": system
+    "heartbeat.belkin.com": system
+
+  # 其余需要本地解析的非直连域名，走 Cloudflare / Google（经由代理发出）
+  nameserver:
+    - https://dns.cloudflare.com/dns-query
+    - https://dns.google/dns-query
   fake-ip-filter:
     - "*.lan"
     - "*.local"
@@ -68,63 +107,6 @@ dns:
     - "+.itunes.apple.com"
     - "+.market.xiaomi.com"
     - "*.tailscale.com"
-  prefer-h3: false
-  use-hosts: true
-  use-system-hosts: false
-  respect-rules: true
-  default-nameserver:
-    - 223.5.5.5
-    - 119.29.29.29
-  proxy-server-nameserver:
-    - https://223.5.5.5/dns-query
-    - https://doh.pub/dns-query
-  nameserver-policy:
-    'geosite:cn,private':
-      - https://223.5.5.5/dns-query
-      - https://doh.pub/dns-query
-    'geosite:geolocation-!cn':
-      - https://dns.cloudflare.com/dns-query
-      - https://dns.google/dns-query
-    '+.3.cn':
-      - https://223.5.5.5/dns-query
-      - https://doh.pub/dns-query
-  nameserver:
-    - https://223.5.5.5/dns-query
-    - https://doh.pub/dns-query
-  fallback:
-    - https://dns.cloudflare.com/dns-query
-    - https://dns.google/dns-query
-  fallback-filter:
-    geoip: true
-    geoip-code: CN
-    ipcidr:
-      - 240.0.0.0/4
-{% endif %}
-
-sniffer:
-  enable: true
-  force-dns-mapping: true
-  parse-pure-ip: true
-  override-destination: true
-  sniff:
-    HTTP:
-      ports: [80, 8080-8880]
-      override-destination: true
-    TLS:
-      ports: [443, 8443]
-    QUIC:
-      ports: [443, 8443]
-  force-domain:
-    - "+.netflix.com"
-    - "+.nflxvideo.net"
-    - "+.amazonaws.com"
-    - "+.media.dssott.com"
-  skip-domain:
-    - "Mijia Cloud"
-    - "dlg.io.mi.com"
-    - "+.oray.com"
-    - "+.sunlogin.net"
-    - "+.push.apple.com"
 {% if local.clash.new_field_name == "true" %}
 proxies: ~
 proxy-groups: ~
